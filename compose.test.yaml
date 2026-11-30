@@ -1,0 +1,17 @@
+# Disposable PostgreSQL only; never connects to the development database.
+services:
+  postgres:
+    image: postgres:16.6
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: portfolio-test
+      POSTGRES_DB: pin_test_portfolio
+    ports:
+      - "127.0.0.1:${PORTFOLIO_DB_PORT:-55439}:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pin_test_portfolio"]
+      interval: 1s
+      timeout: 5s
+      retries: 30

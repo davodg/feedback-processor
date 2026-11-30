@@ -1,0 +1,10 @@
+{
+  "result": "passed",
+  "scenario": "hard-exit-after-remote-commit",
+  "records": 500,
+  "batches": 5,
+  "first_batch_dispatches": 2,
+  "duplicate_records": 0,
+  "completed_resume_noop": true,
+  "duplicate_file_rejected": true
+}

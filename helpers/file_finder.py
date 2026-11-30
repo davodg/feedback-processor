@@ -1,52 +1,52 @@
-import requests
-from typing import Optional
-from config import Config
 import os
-import glob
+import tempfile
+from pathlib import Path
 from urllib.parse import urlparse
+
 import boto3
+import httpx
+
+from config import Config
 
 
-
-class FileFinder(object):
-    def __init__(self, *, file_name: str = "data.csv", search_dir: str = ".") -> None:
+class FileFinder:
+    def __init__(self, *, file_name="data.csv", search_dir="."):
         self.config = Config()
         self.file_name = file_name
         self.search_dir = search_dir
 
-    def search_file_locally(self) -> Optional[str]:
-        candidate = os.path.join(self.search_dir, self.file_name)
-        if os.path.exists(candidate):
-            return candidate
+    def search_file_locally(self):
+        candidate = Path(self.search_dir) / self.file_name
+        return str(candidate) if candidate.is_file() else None
 
-        pattern = os.path.join(self.search_dir, "*.csv")
-        for path in glob.glob(pattern):
-            if os.path.isfile(path):
-                return path
-        return None
-
-    def download_file_from_source(self, *, dest_path: Optional[str] = None) -> str:
-
+    def download_file_from_source(self, *, dest_path=None):
         source = self.config.s3_source
         if not source:
-            raise ValueError("No S3 source configured in S3_SOURCE")
-
-        dest = dest_path or os.path.join(self.search_dir, self.file_name)
+            raise ValueError("No local file or S3_SOURCE configured")
         parsed = urlparse(source)
-        scheme = parsed.scheme
+        if parsed.scheme not in ("s3", "http", "https") or not parsed.netloc:
+            raise ValueError("S3_SOURCE must be an s3:// or HTTP(S) URL")
+        dest = Path(dest_path) if dest_path else Path(self.search_dir) / self.file_name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        fd, temporary = tempfile.mkstemp(dir=dest.parent, suffix=".part")
+        os.close(fd)
+        try:
+            if parsed.scheme == "s3":
+                from botocore.config import Config as S3Config
 
-        if scheme == "s3":
-            bucket = parsed.netloc
-            key = parsed.path.lstrip("/")
-            s3_client = boto3.client("s3")
-            os.makedirs(os.path.dirname(dest), exist_ok=True)
-            s3_client.download_file(bucket, key, dest)
-        else:
-            response = requests.get(source, stream=True)
-            response.raise_for_status()
-            os.makedirs(os.path.dirname(dest), exist_ok=True)
-            with open(dest, "wb") as f:
-                for chunk in response.iter_content(chunk_size=8192):
-                    if chunk:
-                        f.write(chunk)
-        return dest
+                boto3.client(
+                    "s3",
+                    config=S3Config(
+                        connect_timeout=5, read_timeout=30, retries={"max_attempts": 3}
+                    ),
+                ).download_file(parsed.netloc, parsed.path.lstrip("/"), temporary)
+            else:
+                with httpx.stream("GET", source, timeout=30, follow_redirects=True) as response:
+                    response.raise_for_status()
+                    with open(temporary, "wb") as output:
+                        for chunk in response.iter_bytes():
+                            output.write(chunk)
+            os.replace(temporary, dest)
+        finally:
+            Path(temporary).unlink(missing_ok=True)
+        return str(dest)

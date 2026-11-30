@@ -1,0 +1,108 @@
+{
+  "scope": "HTTP transport only; no CSV parsing, journal, retries or authentication timing",
+  "python": "3.12.6",
+  "platform": "macOS-15.6.1-arm64-arm-64bit",
+  "cpu_count": 8,
+  "httpx": "0.28.1",
+  "api_commit": "c413879494f11ad09d332482a9b35c1c3f833743",
+  "processor_commit": "6142b69ed4d4be0eebbea879e8c25849b4532ed9",
+  "processor_dirty": true,
+  "source_sha256": "61914d7cf5afb3c2d52cc0476ac6aa1d87722bfb4f71d79fd18e8d0dbd39875e",
+  "seed": 42,
+  "warmup_records_per_mode": 100,
+  "runs": [
+    {
+      "repeat": 1,
+      "mode": "batch",
+      "records": 500,
+      "requests": 5,
+      "seconds": 0.5367217501625419,
+      "records_per_second": 931.5814010678326,
+      "request_p50_ms": 108.61754138022661,
+      "request_p95_ms": 112.35433258116245
+    },
+    {
+      "repeat": 1,
+      "mode": "single",
+      "records": 500,
+      "requests": 500,
+      "seconds": 3.5401956252753735,
+      "records_per_second": 141.23513300514506,
+      "request_p50_ms": 6.458250805735588,
+      "request_p95_ms": 9.7850002348423
+    },
+    {
+      "repeat": 1,
+      "mode": "batch_concurrent",
+      "records": 500,
+      "requests": 5,
+      "seconds": 0.3265103753656149,
+      "records_per_second": 1531.344905778622,
+      "request_p50_ms": 222.03108295798302,
+      "request_p95_ms": 248.36279172450304
+    },
+    {
+      "repeat": 2,
+      "mode": "batch_concurrent",
+      "records": 500,
+      "requests": 5,
+      "seconds": 0.3424662919715047,
+      "records_per_second": 1459.9977040706917,
+      "request_p50_ms": 224.42175075411797,
+      "request_p95_ms": 226.24924965202808
+    },
+    {
+      "repeat": 2,
+      "mode": "batch",
+      "records": 500,
+      "requests": 5,
+      "seconds": 0.5488412491977215,
+      "records_per_second": 911.0102433643316,
+      "request_p50_ms": 108.77579264342785,
+      "request_p95_ms": 119.97324973344803
+    },
+    {
+      "repeat": 2,
+      "mode": "single",
+      "records": 500,
+      "requests": 500,
+      "seconds": 3.4046443328261375,
+      "records_per_second": 146.8582181049609,
+      "request_p50_ms": 6.04962557554245,
+      "request_p95_ms": 9.664415381848812
+    },
+    {
+      "repeat": 3,
+      "mode": "batch",
+      "records": 500,
+      "requests": 5,
+      "seconds": 0.6572033753618598,
+      "records_per_second": 760.7995009531064,
+      "request_p50_ms": 126.0609170421958,
+      "request_p95_ms": 160.46095918864012
+    },
+    {
+      "repeat": 3,
+      "mode": "batch_concurrent",
+      "records": 500,
+      "requests": 5,
+      "seconds": 0.34715516678988934,
+      "records_per_second": 1440.2781460044287,
+      "request_p50_ms": 233.0349162220955,
+      "request_p95_ms": 233.58412459492683
+    },
+    {
+      "repeat": 3,
+      "mode": "single",
+      "records": 500,
+      "requests": 500,
+      "seconds": 3.6242050006985664,
+      "records_per_second": 137.96129079442937,
+      "request_p50_ms": 6.364958360791206,
+      "request_p95_ms": 11.66816707700491
+    }
+  ],
+  "measurement_date": "2026-11-30",
+  "database_image": "postgres:16.6",
+  "storage": "Docker tmpfs (compose.test.yaml)"
+}

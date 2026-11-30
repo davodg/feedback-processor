@@ -141,3 +141,9 @@ dmypy.json
 sample*
 .idea
 .vscode
+# Durable import journal contains feedback payloads
+.processor-state/
+
+# Development tools and generated reports
+.ruff_cache/
+artifacts/
